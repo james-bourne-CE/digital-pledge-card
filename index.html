@@ -21,9 +21,9 @@ body{
 }
 
 #bg{
-    width:100%;
-    max-width:1024px;
-    display:block;
+    width:100vw;
+    height:100vh;
+    object-fit:contain;
 }
 
 #canvas{
@@ -69,14 +69,20 @@ const bg=document.getElementById('bg');
 const canvas=document.getElementById('canvas');
 const ctx=canvas.getContext('2d');
 
-bg.onload=()=>{
+function resizeCanvas() {
 
-    canvas.width=bg.width;
-    canvas.height=bg.height;
+    const rect = bg.getBoundingClientRect();
 
-    canvas.style.width=bg.width+'px';
-    canvas.style.height=bg.height+'px';
-};
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+
+    canvas.style.width = rect.width + 'px';
+    canvas.style.height = rect.height + 'px';
+}
+
+bg.onload = resizeCanvas;
+
+window.addEventListener('resize', resizeCanvas);
 
 let drawing=false;
 
