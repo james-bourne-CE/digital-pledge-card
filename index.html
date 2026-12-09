@@ -128,26 +128,55 @@ function clearCanvas(){
 
 }
 
-function saveImage(){
+async function saveImage() {
 
-    const exportCanvas=document.createElement('canvas');
+    const exportCanvas = document.createElement('canvas');
 
-    exportCanvas.width=canvas.width;
-    exportCanvas.height=canvas.height;
+    exportCanvas.width = canvas.width;
+    exportCanvas.height = canvas.height;
 
-    const exportCtx=exportCanvas.getContext('2d');
+    const exportCtx = exportCanvas.getContext('2d');
 
-    exportCtx.drawImage(bg,0,0);
+    exportCtx.drawImage(bg, 0, 0);
+    exportCtx.drawImage(canvas, 0, 0);
 
-    exportCtx.drawImage(canvas,0,0);
+    const dataUrl = exportCanvas.toDataURL("image/png");
 
-    const link=document.createElement('a');
+    const base64 = dataUrl.replace(
+        "data:image/png;base64,",
+        ""
+    );
 
-    link.download='message.png';
-    link.href=exportCanvas.toDataURL();
+    const fileName =
+        "pledge_" +
+        Date.now() +
+        ".png";
 
-    link.click();
+    const response = await fetch(
+        "https://defaulta2fadb6390b74cb8b2d0f771aecfaa.8e.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/16/workflows/82b386b1bd384ac8b244a86cf8f94a1d/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=15fN6FmLKcYpBu0Simff_PtVTtgy-PV7UHmsv4LDego",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                fileName: fileName,
+                imageData: base64
+            })
+        }
+    );
 
+    if (response.ok) {
+
+        alert("Message uploaded!");
+
+        clearCanvas();
+
+    } else {
+
+        alert("Upload failed");
+
+    }
 }
 </script>
 
