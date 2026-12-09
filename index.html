@@ -140,21 +140,37 @@ async function saveImage() {
 
     const exportCanvas = document.createElement('canvas');
 
-    exportCanvas.width = canvas.width;
-    exportCanvas.height = canvas.height;
+const exportCtx = exportCanvas.getContext('2d');
 
-    const exportCtx = exportCanvas.getContext('2d');
+exportCanvas.width = bg.naturalWidth;
+exportCanvas.height = bg.naturalHeight;
 
-    exportCtx.drawImage(bg, 0, 0);
-    exportCtx.drawImage(canvas, 0, 0);
+exportCtx.drawImage(
+    bg,
+    0,
+    0,
+    bg.naturalWidth,
+    bg.naturalHeight
+);
 
-    const dataUrl = exportCanvas.toDataURL("image/png");
+exportCtx.drawImage(
+    canvas,
+    0,
+    0,
+    canvas.width,
+    canvas.height,
+    0,
+    0,
+    bg.naturalWidth,
+    bg.naturalHeight
+);
 
-    const base64 = dataUrl.replace(
-        "data:image/png;base64,",
-        ""
-    );
+const dataUrl = exportCanvas.toDataURL("image/png");
 
+const base64 = dataUrl.replace(
+    "data:image/png;base64,",
+    ""
+);
     const fileName =
         "pledge_" +
         Date.now() +
