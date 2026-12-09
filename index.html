@@ -1,176 +1,154 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Event Message Board</title>
+
+<title>Message Wall</title>
 
 <style>
-    body {
-        margin: 0;
-        font-family: Arial, sans-serif;
-        background: #f3f3f3;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        padding: 20px;
-    }
+body{
+    margin:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#f5f5f5;
+    height:100vh;
+}
 
-    h1 {
-        margin-bottom: 10px;
-    }
+.container{
+    position:relative;
+}
 
-    #canvasContainer {
-        position: relative;
-        border: 2px solid #ccc;
-        background: white;
-    }
+#bg{
+    width:100%;
+    max-width:1024px;
+    display:block;
+}
 
-    canvas {
-        touch-action: none;
-        display: block;
-    }
+#canvas{
+    position:absolute;
+    left:0;
+    top:0;
+    touch-action:none;
+}
 
-    .buttons {
-        margin-top: 15px;
-        display: flex;
-        gap: 10px;
-    }
+.controls{
+    position:fixed;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+}
 
-    button {
-        padding: 12px 24px;
-        font-size: 18px;
-        border: none;
-        border-radius: 6px;
-        cursor: pointer;
-    }
-
-    #saveBtn {
-        background: #b61197;
-        color: white;
-    }
-
-    #clearBtn {
-        background: #888;
-        color: white;
-    }
-
-    #status {
-        margin-top: 10px;
-        font-weight: bold;
-        color: green;
-    }
+button{
+    padding:15px 25px;
+    font-size:18px;
+    margin:5px;
+}
 </style>
 </head>
 
 <body>
 
-<h1>Leave Your Message</h1>
+<div class="container">
 
-<div id="canvasContainer">
-    <canvas id="drawingCanvas"></canvas>
+<img id="bg" src="background.jpg">
+
+<canvas id="canvas"></canvas>
+
 </div>
 
-<div class="buttons">
-    <button id="saveBtn">Submit Message</button>
-    <button id="clearBtn">Clear</button>
+<div class="controls">
+    <button onclick="clearCanvas()">Clear</button>
+    <button onclick="saveImage()">Save</button>
 </div>
-
-<div id="status"></div>
 
 <script>
 
-// Replace with your branded background image
-const backgroundImageUrl = "background 16-9.png";
+const bg=document.getElementById('bg');
+const canvas=document.getElementById('canvas');
+const ctx=canvas.getContext('2d');
 
-const canvas = document.getElementById("drawingCanvas");
-const ctx = canvas.getContext("2d");
+bg.onload=()=>{
 
-const bg = new Image();
+    canvas.width=bg.width;
+    canvas.height=bg.height;
 
-bg.onload = () => {
-    canvas.width = bg.width;
-    canvas.height = bg.height;
-
-    renderBackground();
+    canvas.style.width=bg.width+'px';
+    canvas.style.height=bg.height+'px';
 };
 
-bg.src = backgroundImageUrl;
+let drawing=false;
 
-function renderBackground() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(bg, 0, 0);
+function getPos(e){
+
+    const rect=canvas.getBoundingClientRect();
+
+    const touch=e.touches ? e.touches[0] : e;
+
+    return{
+        x:(touch.clientX-rect.left)*(canvas.width/rect.width),
+        y:(touch.clientY-rect.top)*(canvas.height/rect.height)
+    };
 }
 
-let drawing = false;
-let lastX = 0;
-let lastY = 0;
+canvas.addEventListener('pointerdown',e=>{
 
-function startDraw(x,y){
-    drawing = true;
-    lastX = x;
-    lastY = y;
-}
+    drawing=true;
 
-function draw(x,y){
+    const p=getPos(e);
+
+    ctx.beginPath();
+    ctx.moveTo(p.x,p.y);
+
+});
+
+canvas.addEventListener('pointermove',e=>{
 
     if(!drawing) return;
 
-    ctx.beginPath();
-    ctx.moveTo(lastX,lastY);
-    ctx.lineTo(x,y);
+    const p=getPos(e);
 
-    ctx.lineWidth = 4;
-    ctx.lineCap = "round";
-    ctx.strokeStyle = "#000";
+    ctx.lineWidth=4;
+    ctx.lineCap="round";
+    ctx.strokeStyle="black";
 
+    ctx.lineTo(p.x,p.y);
     ctx.stroke();
 
-    lastX = x;
-    lastY = y;
+});
+
+window.addEventListener('pointerup',()=>{
+    drawing=false;
+});
+
+function clearCanvas(){
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
 }
 
-function stopDraw(){
-    drawing = false;
-}
+function saveImage(){
 
-canvas.addEventListener("pointerdown", (e)=>{
-    startDraw(e.offsetX,e.offsetY);
-});
+    const exportCanvas=document.createElement('canvas');
 
-canvas.addEventListener("pointermove", (e)=>{
-    draw(e.offsetX,e.offsetY);
-});
+    exportCanvas.width=canvas.width;
+    exportCanvas.height=canvas.height;
 
-canvas.addEventListener("pointerup", stopDraw);
-canvas.addEventListener("pointerleave", stopDraw);
+    const exportCtx=exportCanvas.getContext('2d');
 
-document.getElementById("clearBtn").addEventListener("click", ()=>{
-    renderBackground();
-});
+    exportCtx.drawImage(bg,0,0);
 
-document.getElementById("saveBtn").addEventListener("click", ()=>{
+    exportCtx.drawImage(canvas,0,0);
 
-    const timestamp = new Date()
-        .toISOString()
-        .replace(/[:.]/g,"-");
+    const link=document.createElement('a');
 
-    const filename = `Message-${timestamp}.png`;
+    link.download='message.png';
+    link.href=exportCanvas.toDataURL();
 
-    const link = document.createElement("a");
-    link.download = filename;
-    link.href = canvas.toDataURL("image/png");
     link.click();
 
-    document.getElementById("status").textContent =
-        "Message saved successfully";
-
-    setTimeout(()=>{
-        document.getElementById("status").textContent = "";
-        renderBackground();
-    },2000);
-});
-
+}
 </script>
 
 </body>
