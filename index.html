@@ -17,7 +17,8 @@ body{
 
 .container{
     position:relative;
-    width:1400px;
+    width:100%;
+    max-width:1400px;
 }
 
 #bg{
@@ -28,13 +29,8 @@ body{
 
 #canvas{
     position:absolute;
-
-    left:100px;
-    top:130px;
-
-    width:1210px;
-    height:470px;
-
+    left:0;
+    top:0;
     touch-action:none;
 }
 
@@ -76,9 +72,13 @@ const ctx=canvas.getContext('2d');
 
 function resizeCanvas() {
 
-    canvas.width = 1210;
-    canvas.height = 470;
+    const rect = bg.getBoundingClientRect();
 
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+
+    canvas.style.width = rect.width + 'px';
+    canvas.style.height = rect.height + 'px';
 }
 
 
